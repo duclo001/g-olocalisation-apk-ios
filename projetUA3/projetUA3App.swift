@@ -1,17 +1,18 @@
-//
-//  projetUA3App.swift
-//  projetUA3
-//
-//  Created by User on 2026-07-25.
-//
-
 import SwiftUI
+import SwiftData
 
 @main
 struct projetUA3App: App {
+    @State private var locationManager = LocationManager()
+
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environment(locationManager)
+                .onAppear {
+                    locationManager.demanderAutorisation()
+                }
         }
+        .modelContainer(for: Lieu.self)
     }
 }
