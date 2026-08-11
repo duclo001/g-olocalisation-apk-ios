@@ -12,6 +12,8 @@ struct CarteView: View {
     @State private var lieuSelectionne: Lieu?
     @State private var afficherAjout: Bool = false
     @State private var itineraire: MKRoute?
+    @State private var regionVisible: MKCoordinateRegion?
+    @State private var coordonneesAjout: CLLocationCoordinate2D?
 
     enum StyleCarte: String, CaseIterable, Identifiable {
         case standard = "Standard"
@@ -32,45 +34,68 @@ struct CarteView: View {
     var body: some View {
         NavigationStack {
             ZStack(alignment: .top) {
-                Map(position: $positionCamera, selection: $lieuSelectionne) {
-                    UserAnnotation()
+                MapReader { proxy in
+                    Map(position: $positionCamera) {
+                        UserAnnotation()
 
-                    ForEach(lieux) { lieu in
-                        Annotation(lieu.nom, coordinate: lieu.coordonnees) {
-                            EpingleLieu(lieu: lieu, estSelectionne: lieuSelectionne == lieu)
-                                .onTapGesture {
-                                    withAnimation(.spring()) {
-                                        lieuSelectionne = lieu
+                        ForEach(lieux) { lieu in
+                            Annotation(lieu.nom, coordinate: lieu.coordonnees) {
+                                EpingleLieu(lieu: lieu, estSelectionne: lieuSelectionne?.id == lieu.id)
+                                    .contentShape(Circle())
+                                    .onTapGesture {
+                                        withAnimation(.spring()) {
+                                            lieuSelectionne = lieu
+                                        }
                                     }
-                                }
+                            }
                         }
-                        .tag(lieu)
-                    }
 
-                    if let itineraire {
-                        MapPolyline(itineraire)
-                            .stroke(.blue, lineWidth: 6)
+                        if let itineraire {
+                            MapPolyline(itineraire)
+                                .stroke(.blue, lineWidth: 6)
+                        }
                     }
-                }
-                .mapStyle(styleCarte.mapStyle)
-                .mapControls {
-                    MapUserLocationButton()
-                    MapCompass()
-                    MapPitchToggle()
-                    MapScaleView()
+                    .mapStyle(styleCarte.mapStyle)
+                    .mapControls {
+                        MapCompass()
+                        MapPitchToggle()
+                        MapScaleView()
+                    }
+                    .onMapCameraChange { context in
+                        regionVisible = context.region
+                    }
+                    .onLongPressGesture(minimumDuration: 0.5) {
+                        if let centre = regionVisible?.center {
+                            coordonneesAjout = centre
+                            afficherAjout = true
+                        }
+                    }
                 }
                 .ignoresSafeArea(edges: .bottom)
 
-                selecteurStyle
-                    .padding(.horizontal)
-                    .padding(.top, 8)
+                VStack(spacing: 8) {
+                    selecteurStyle
+                    if lieux.isEmpty {
+                        astuceAjout
+                    } else if locationManager.positionActuelle == nil {
+                        avertissementPosition
+                    }
+                }
+                .padding(.horizontal)
+                .padding(.top, 8)
 
-                if let lieuSelectionne {
-                    VStack {
+                VStack {
+                    Spacer()
+                    HStack {
                         Spacer()
+                        boutonCentrerUtilisateur
+                            .padding(.trailing)
+                            .padding(.bottom, lieuSelectionne == nil ? 20 : 0)
+                    }
+                    if let lieuSelectionne {
                         CarteInfoLieu(
                             lieu: lieuSelectionne,
-                            itineraireDisponible: locationManager.positionActuelle != nil,
+                            itineraireDisponible: true,
                             onFermer: {
                                 withAnimation(.spring()) {
                                     self.lieuSelectionne = nil
@@ -91,6 +116,7 @@ struct CarteView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
+                        coordonneesAjout = regionVisible?.center
                         afficherAjout = true
                     } label: {
                         Image(systemName: "plus.circle.fill")
@@ -98,10 +124,60 @@ struct CarteView: View {
                     }
                 }
             }
-            .sheet(isPresented: $afficherAjout) {
-                AjoutLieuView()
+            .sheet(isPresented: $afficherAjout, onDismiss: { coordonneesAjout = nil }) {
+                AjoutLieuView(coordonneesInitiales: coordonneesAjout) { nouveauLieu in
+                    withAnimation(.spring()) {
+                        positionCamera = .region(
+                            MKCoordinateRegion(
+                                center: nouveauLieu.coordonnees,
+                                latitudinalMeters: 1500,
+                                longitudinalMeters: 1500
+                            )
+                        )
+                        lieuSelectionne = nouveauLieu
+                    }
+                }
             }
         }
+    }
+
+    private var boutonCentrerUtilisateur: some View {
+        Button {
+            withAnimation(.spring()) {
+                positionCamera = .userLocation(fallback: .automatic)
+            }
+        } label: {
+            Image(systemName: "location.fill")
+                .font(.title3)
+                .foregroundStyle(.white)
+                .padding(14)
+                .background(Color.blue.gradient, in: Circle())
+                .shadow(radius: 4)
+        }
+    }
+
+    private var avertissementPosition: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "location.slash.fill")
+            Text("Position non disponible — active la localisation dans Réglages")
+                .font(.caption)
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(Color.orange.gradient, in: RoundedRectangle(cornerRadius: 10))
+    }
+
+    private var astuceAjout: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "hand.tap.fill")
+            Text("Appuie longuement sur la carte pour ajouter un lieu")
+                .font(.caption)
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(Color.blue.gradient, in: RoundedRectangle(cornerRadius: 10))
     }
 
     private var selecteurStyle: some View {
@@ -116,10 +192,12 @@ struct CarteView: View {
     }
 
     private func calculerItineraire(vers lieu: Lieu) async {
-        guard let position = locationManager.positionActuelle else { return }
+        let source = locationManager.positionActuelle ?? regionVisible?.center
+
+        guard let source else { return }
 
         let requete = MKDirections.Request()
-        requete.source = MKMapItem(placemark: MKPlacemark(coordinate: position))
+        requete.source = MKMapItem(placemark: MKPlacemark(coordinate: source))
         requete.destination = MKMapItem(placemark: MKPlacemark(coordinate: lieu.coordonnees))
         requete.transportType = .automobile
 

@@ -3,6 +3,9 @@ import SwiftData
 import CoreLocation
 
 struct AjoutLieuView: View {
+    var coordonneesInitiales: CLLocationCoordinate2D?
+    var onLieuAjoute: ((Lieu) -> Void)? = nil
+
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(LocationManager.self) private var locationManager
@@ -17,7 +20,9 @@ struct AjoutLieuView: View {
     @State private var estVisite: Bool = false
 
     @State private var messageErreur: String?
+    @State private var adresseTrouvee: String?
     @State private var recherche: Bool = false
+    @State private var initialise: Bool = false
 
     private let geocodeur = CLGeocoder()
 
@@ -86,9 +91,17 @@ struct AjoutLieuView: View {
                     }
                 }
 
+                if let adresseTrouvee {
+                    Section {
+                        Label(adresseTrouvee, systemImage: "checkmark.circle.fill")
+                            .foregroundStyle(.green)
+                            .font(.footnote)
+                    }
+                }
+
                 if let messageErreur {
                     Section {
-                        Text(messageErreur)
+                        Label(messageErreur, systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.red)
                             .font(.footnote)
                     }
@@ -105,6 +118,24 @@ struct AjoutLieuView: View {
                         .fontWeight(.semibold)
                         .disabled(!estValide)
                 }
+            }
+            .task {
+                if !initialise, let coord = coordonneesInitiales {
+                    initialise = true
+                    latitude = String(format: "%.6f", coord.latitude)
+                    longitude = String(format: "%.6f", coord.longitude)
+                    await geocodageInverse(coord)
+                }
+            }
+        }
+    }
+
+    private func geocodageInverse(_ coord: CLLocationCoordinate2D) async {
+        let location = CLLocation(latitude: coord.latitude, longitude: coord.longitude)
+        if let placemark = try? await geocodeur.reverseGeocodeLocation(location).first {
+            adresseTrouvee = formaterAdresse(placemark)
+            if nom.isEmpty {
+                nom = placemark.name ?? "Nouveau lieu"
             }
         }
     }
@@ -124,11 +155,18 @@ struct AjoutLieuView: View {
     private func rechercherAdresse(_ texte: String) async {
         recherche = true
         messageErreur = nil
+        adresseTrouvee = nil
         do {
-            let placemarks = try await geocodeur.geocodeAddressString(texte)
-            if let location = placemarks.first?.location {
+            let region = zoneRecherche()
+            let placemarks = try await geocodeur.geocodeAddressString(texte, in: region)
+
+            if let placemark = placemarks.first, let location = placemark.location {
                 latitude = String(format: "%.6f", location.coordinate.latitude)
                 longitude = String(format: "%.6f", location.coordinate.longitude)
+                adresseTrouvee = formaterAdresse(placemark)
+                if nom.trimmingCharacters(in: .whitespaces).isEmpty {
+                    nom = placemark.name ?? texte
+                }
             } else {
                 messageErreur = "Aucun résultat trouvé pour cette adresse."
             }
@@ -136,6 +174,21 @@ struct AjoutLieuView: View {
             messageErreur = "Erreur lors de la recherche : \(error.localizedDescription)"
         }
         recherche = false
+    }
+
+    private func zoneRecherche() -> CLCircularRegion? {
+        let centre = locationManager.positionActuelle
+            ?? CLLocationCoordinate2D(latitude: 45.4215, longitude: -75.6972)
+        return CLCircularRegion(center: centre, radius: 50_000, identifier: "zoneRecherche")
+    }
+
+    private func formaterAdresse(_ placemark: CLPlacemark) -> String {
+        var parties: [String] = []
+        if let nom = placemark.name { parties.append(nom) }
+        if let ville = placemark.locality { parties.append(ville) }
+        if let region = placemark.administrativeArea { parties.append(region) }
+        if let pays = placemark.country { parties.append(pays) }
+        return parties.joined(separator: ", ")
     }
 
     private func enregistrer() {
@@ -155,6 +208,7 @@ struct AjoutLieuView: View {
         )
 
         context.insert(nouveauLieu)
+        onLieuAjoute?(nouveauLieu)
         dismiss()
     }
 }
