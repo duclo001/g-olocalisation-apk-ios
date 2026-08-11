@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 import CoreLocation
+import SwiftUI
 
 enum CategorieLieu: String, Codable, CaseIterable, Identifiable {
     case ville = "Ville"
@@ -23,14 +24,14 @@ enum CategorieLieu: String, Codable, CaseIterable, Identifiable {
         }
     }
 
-    var couleur: String {
+    var couleur: Color {
         switch self {
-        case .ville: return "blue"
-        case .restaurant: return "orange"
-        case .nature: return "green"
-        case .monument: return "purple"
-        case .plage: return "yellow"
-        case .autre: return "gray"
+        case .ville: return .blue
+        case .restaurant: return .orange
+        case .nature: return .green
+        case .monument: return .purple
+        case .plage: return .yellow
+        case .autre: return .gray
         }
     }
 }

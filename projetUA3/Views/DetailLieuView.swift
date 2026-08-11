@@ -70,14 +70,15 @@ struct DetailLieuView: View {
                 .font(.title)
                 .foregroundStyle(.white)
                 .frame(width: 60, height: 60)
-                .background(couleurCategorie.gradient, in: Circle())
+                .background(lieu.categorie.couleur.gradient, in: Circle())
                 .scaleEffect(animationCoeur ? 1.1 : 1.0)
                 .onTapGesture(count: 2) {
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) {
                         animationCoeur = true
                         lieu.estVisite.toggle()
                     }
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(300))
                         withAnimation(.spring()) {
                             animationCoeur = false
                         }
@@ -113,7 +114,7 @@ struct DetailLieuView: View {
             )
         )) {
             Marker(lieu.nom, systemImage: lieu.categorie.icone, coordinate: lieu.coordonnees)
-                .tint(couleurCategorie)
+                .tint(lieu.categorie.couleur)
         }
         .mapStyle(.standard)
         .allowsHitTesting(false)
@@ -187,17 +188,6 @@ struct DetailLieuView: View {
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
-        }
-    }
-
-    private var couleurCategorie: Color {
-        switch lieu.categorie {
-        case .ville: return .blue
-        case .restaurant: return .orange
-        case .nature: return .green
-        case .monument: return .purple
-        case .plage: return .yellow
-        case .autre: return .gray
         }
     }
 

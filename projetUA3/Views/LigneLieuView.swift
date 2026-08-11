@@ -9,7 +9,7 @@ struct LigneLieuView: View {
                 .foregroundStyle(.white)
                 .font(.title3)
                 .frame(width: 44, height: 44)
-                .background(couleurCategorie.gradient, in: Circle())
+                .background(lieu.categorie.couleur.gradient, in: Circle())
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(lieu.nom)
@@ -38,16 +38,5 @@ struct LigneLieuView: View {
             }
         }
         .padding(.vertical, 4)
-    }
-
-    private var couleurCategorie: Color {
-        switch lieu.categorie {
-        case .ville: return .blue
-        case .restaurant: return .orange
-        case .nature: return .green
-        case .monument: return .purple
-        case .plage: return .yellow
-        case .autre: return .gray
-        }
     }
 }

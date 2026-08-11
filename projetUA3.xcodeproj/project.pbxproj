@@ -6,6 +6,44 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildRule section */
+		CE38A00A3015AB2600207CBB /* PBXBuildRule */ = {
+			isa = PBXBuildRule;
+			compilerSpec = com.apple.compilers.proxy.script;
+			fileType = pattern.proxy;
+			inputFiles = (
+			);
+			isEditable = 1;
+			outputFiles = (
+			);
+			script = "# Type a script or drag a script file from your workspace to insert its path.\n";
+		};
+		CE38A00B3015AB2C00207CBB /* PBXBuildRule */ = {
+			isa = PBXBuildRule;
+			compilerSpec = com.apple.compilers.proxy.script;
+			fileType = pattern.proxy;
+			inputFiles = (
+			);
+			isEditable = 1;
+			outputFiles = (
+			);
+			script = "# Type a script or drag a script file from your workspace to insert its path.\n";
+		};
+/* End PBXBuildRule section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		CE38A0093015A86A00207CBB /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		CE389FD83015A0BD00207CBB /* projetUA3.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = projetUA3.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -14,6 +52,11 @@
 		CE389FDA3015A0BD00207CBB /* projetUA3 */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = projetUA3;
+			sourceTree = "<group>";
+		};
+		CE389FFE3015A86A00207CBB /* location */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = location;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -33,6 +76,7 @@
 			isa = PBXGroup;
 			children = (
 				CE389FDA3015A0BD00207CBB /* projetUA3 */,
+				CE389FFE3015A86A00207CBB /* location */,
 				CE389FD93015A0BD00207CBB /* Products */,
 			);
 			sourceTree = "<group>";
@@ -55,8 +99,11 @@
 				CE389FD43015A0BD00207CBB /* Sources */,
 				CE389FD53015A0BD00207CBB /* Frameworks */,
 				CE389FD63015A0BD00207CBB /* Resources */,
+				CE38A0093015A86A00207CBB /* Embed Foundation Extensions */,
 			);
 			buildRules = (
+				CE38A00B3015AB2C00207CBB /* PBXBuildRule */,
+				CE38A00A3015AB2600207CBB /* PBXBuildRule */,
 			);
 			dependencies = (
 			);
@@ -77,6 +124,9 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
+				KnownAssetTags = (
+					New,
+				);
 				LastSwiftUpdateCheck = 2650;
 				LastUpgradeCheck = 2650;
 				TargetAttributes = {
@@ -253,6 +303,9 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "L'application utilise votre position pour afficher les lieux à proximité et calculer des itinéraires.";
+				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = "L'application utilise votre position pour afficher les lieux à proximité et calculer des itinéraires.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "L'application utilise votre position pour afficher les lieux à proximité et calculer des itinéraires.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -285,6 +338,9 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "L'application utilise votre position pour afficher les lieux à proximité et calculer des itinéraires.";
+				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = "L'application utilise votre position pour afficher les lieux à proximité et calculer des itinéraires.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "L'application utilise votre position pour afficher les lieux à proximité et calculer des itinéraires.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

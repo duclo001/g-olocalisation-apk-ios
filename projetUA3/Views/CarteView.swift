@@ -141,23 +141,12 @@ private struct EpingleLieu: View {
             .font(.system(size: 14, weight: .bold))
             .foregroundStyle(.white)
             .padding(8)
-            .background(couleur.gradient, in: Circle())
+            .background(lieu.categorie.couleur.gradient, in: Circle())
             .overlay(
                 Circle().stroke(.white, lineWidth: 2)
             )
             .scaleEffect(estSelectionne ? 1.4 : 1.0)
             .shadow(radius: 3)
-    }
-
-    private var couleur: Color {
-        switch lieu.categorie {
-        case .ville: return .blue
-        case .restaurant: return .orange
-        case .nature: return .green
-        case .monument: return .purple
-        case .plage: return .yellow
-        case .autre: return .gray
-        }
     }
 }
 

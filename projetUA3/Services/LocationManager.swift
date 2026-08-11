@@ -23,10 +23,6 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
         manager.startUpdatingLocation()
     }
 
-    func arreterSuivi() {
-        manager.stopUpdatingLocation()
-    }
-
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         autorisation = manager.authorizationStatus
         if autorisation == .authorizedWhenInUse || autorisation == .authorizedAlways {
